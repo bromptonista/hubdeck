@@ -1290,6 +1290,7 @@ export type ParamDef = {
   | { type: "audioDevice" }
   | { type: "game" }
   | { type: "secret" }
+  | { type: "credential" }
   | { type: "place" }
   | { type: "picture" }
   | { type: "petFit" }

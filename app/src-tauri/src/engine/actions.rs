@@ -51,6 +51,9 @@ pub enum ParamKind {
     Game,
     /// A token kept in the system's credential store; the param holds only its name.
     Secret,
+    /// A password for a Password key, kept in the Keychain under its own service; the param holds
+    /// only its name (engine/credential.rs).
+    Credential,
     /// A place for the weather, `Name|lat|lon`, picked with a city search.
     Place,
     /// A picture in the pictures folder, by name; empty = none.
@@ -925,6 +928,18 @@ pub fn catalog() -> Vec<ActionDef> {
             icon: "type",
         },
         ActionDef {
+            id: super::credential::ACTION,
+            name: "Password",
+            group: "System",
+            description: "Types a saved password after Touch ID, without the clipboard. The password stays in the Keychain; the profile holds only its name.",
+            inputs: vec![Press],
+            params: vec![
+                ParamDef { help: Some("Typed exactly as saved. Each press asks for Touch ID (or your login password) first."), ..p("credential", "Password", ParamKind::Credential, json!("")) },
+                p("after", "Then press", ParamKind::Select { options: options(&[("", "Nothing"), ("tab", "Tab"), ("return", "Return")]) }, json!("")),
+            ],
+            icon: "lock",
+        },
+        ActionDef {
             id: MULTI,
             name: "Multi action",
             group: "HubDeck",
@@ -1341,7 +1356,7 @@ pub fn steps_at(params: &Value, key: &str) -> Vec<Step> {
         .and_then(|s| serde_json::from_value::<Vec<Step>>(s.clone()).ok())
         .unwrap_or_default()
         .into_iter()
-        .filter(|s| s.action != MULTI && s.action != TOGGLE && find(&s.action).is_some_and(|a| a.inputs.contains(&InputKind::Press)))
+        .filter(|s| s.action != MULTI && s.action != TOGGLE && s.action != super::credential::ACTION && find(&s.action).is_some_and(|a| a.inputs.contains(&InputKind::Press)))
         .map(|s| Step { delay: s.delay.min(MAX_STEP_DELAY_MS), ..s })
         .collect()
 }
@@ -1398,10 +1413,15 @@ mod tests {
             {"action": "core.multi", "params": {}},
             {"action": "core.scroll", "params": {}, "delay": 100},
             {"action": "nope"},
-            {"action": "core.text", "params": {"text": "hi"}, "delay": 999999}
+            {"action": "core.text", "params": {"text": "hi"}, "delay": 999999},
+            {"action": "core.credential", "params": {"credential": "c1"}}
         ]});
         let s = steps(&params);
-        assert_eq!(s.iter().map(|s| s.action.as_str()).collect::<Vec<_>>(), ["core.media", "core.text"], "no nesting, no turn-only or unknown actions");
+        assert_eq!(
+            s.iter().map(|s| s.action.as_str()).collect::<Vec<_>>(),
+            ["core.media", "core.text"],
+            "no nesting, no turn-only, unknown or Password actions (they wait for Touch ID beside the deck)"
+        );
         assert_eq!(s[1].delay, MAX_STEP_DELAY_MS);
         assert!(steps(&json!({})).is_empty());
     }

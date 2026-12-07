@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/mh-protocol", "crates/mh-device", "app/src-tauri"]
+members = ["crates/mh-protocol", "crates/mh-device", "crates/mh-credential", "app/src-tauri"]
 
 [workspace.package]
 version = "0.2.5"
@@ -11,6 +11,7 @@ rust-version = "1.90"
 [workspace.dependencies]
 mh-protocol = { path = "crates/mh-protocol" }
 mh-device = { path = "crates/mh-device" }
+mh-credential = { path = "crates/mh-credential" }
 hidapi = { version = "2.6", default-features = false }
 log = "0.4"
 thiserror = "2"

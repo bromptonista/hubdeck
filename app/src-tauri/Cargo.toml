@@ -27,6 +27,9 @@ serde.workspace = true
 serde_json.workspace = true
 mh-protocol.workspace = true
 mh-device.workspace = true
+# Password keys: Touch ID, Keychain, type, wipe (engine/credential.rs)
+mh-credential.workspace = true
+zeroize = { version = "1", features = ["serde"] }
 log.workspace = true
 image.workspace = true
 crossbeam-channel.workspace = true

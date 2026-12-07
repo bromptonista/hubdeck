@@ -379,21 +379,23 @@ function PictureField({ id, value, onChange }: { id: string; value: string; onCh
 }
 
 /**
- * A token kept in the system's credential store (Live value): the param holds only its name, made
- * up the first time one is saved; the token itself never enters the profile.
+ * A token kept in the system's credential store (Live value), or the password of a Password key
+ * (`credential`, its own Keychain service, kept exactly as typed): the param holds only its name,
+ * made up the first time one is saved; the secret itself never enters the profile.
  */
-function SecretField({ id, name, onChange }: { id: string; name: string; onChange: (v: unknown) => void }) {
+function SecretField({ id, name, onChange, credential = false }: { id: string; name: string; onChange: (v: unknown) => void; credential?: boolean }) {
   useLanguage();
   const [token, setToken] = useState("");
   const [saved, setSaved] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   useEffect(() => {
-    if (name) invoke<boolean>("live_secret_saved", { name }).then(setSaved, () => setSaved(false));
+    if (name) invoke<boolean>(credential ? "credential_saved" : "live_secret_saved", { name }).then(setSaved, () => setSaved(false));
     else setSaved(false);
-  }, [name]);
+  }, [name, credential]);
   const store = (value: string) => {
-    const key = name || `t${Math.random().toString(36).slice(2, 10)}`;
-    invoke("live_secret_set", { name: key, token: value }).then(
+    const key = name || `${credential ? "c" : "t"}${Math.random().toString(36).slice(2, 10)}`;
+    const call = credential ? invoke("credential_set", { name: key, password: value }) : invoke("live_secret_set", { name: key, token: value });
+    call.then(
       () => (setToken(""), setSaved(value !== ""), setMessage(value ? t("secret.saved") : t("secret.removed")), name || onChange(key)),
       (e) => setMessage(String(e)),
     );
@@ -402,7 +404,7 @@ function SecretField({ id, name, onChange }: { id: string; name: string; onChang
     <>
       <div className="row">
         <input id={id} className="input grow" type="password" autoComplete="off" value={token} placeholder={saved ? t("secret.kept") : t("secret.none")} onChange={(e) => setToken(e.target.value)} />
-        <button className="tool" disabled={!token.trim()} onClick={() => store(token.trim())}>
+        <button className="tool" disabled={!token.trim()} onClick={() => store(credential ? token : token.trim())}>
           {t("secret.save")}
         </button>
         {saved && (
@@ -596,6 +598,9 @@ function ParamField({
       break;
     case "secret":
       field = <SecretField id={id} name={str} onChange={onChange} />;
+      break;
+    case "credential":
+      field = <SecretField id={id} name={str} onChange={onChange} credential />;
       break;
     case "place":
       field = <PlaceField id={id} value={str} onChange={onChange} />;

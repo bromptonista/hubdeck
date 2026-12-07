@@ -19,6 +19,7 @@ pub mod canvas;
 pub mod check;
 pub mod cli;
 pub mod commands;
+pub mod credential;
 pub mod deck_mcp;
 pub mod demo;
 pub mod diagnostics;
@@ -2560,6 +2561,18 @@ impl Worker {
                     })
                 };
                 let _ = tx.send(Msg::CallDone(place, result));
+            });
+            return;
+        }
+        // a Password key waits for Touch ID: beside the deck too; a test copy types nothing
+        if matches!(event, InputEvent::Press(true)) && binding.action == credential::ACTION {
+            if crate::automation::get().is_some() && !crate::automation::real_deck() {
+                log::info!("test copy: {} not run (it would act on this computer)", binding.action);
+                return;
+            }
+            let (params, tx, place) = (binding.params.clone(), self.app.state::<Engine>().sender(), key_place);
+            std::thread::spawn(move || {
+                let _ = tx.send(Msg::CallDone(place, credential::press(&params)));
             });
             return;
         }

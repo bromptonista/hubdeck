@@ -417,6 +417,8 @@ pub fn run() {
             engine::mcp::mcp_connect_code,
             engine::live::live_secret_set,
             engine::live::live_secret_saved,
+            engine::credential::credential_set,
+            engine::credential::credential_saved,
             engine::live::weather_search,
             engine::commands::icons_list,
             engine::commands::preview_svg,

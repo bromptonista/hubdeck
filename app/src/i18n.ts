@@ -4215,6 +4215,14 @@ const ACTIONS_PL: Record<string, ActionText> = {
     description: "Wpisuje fragment tekstu, np. adres e-mail albo podpis.",
     params: { text: { label: "Tekst", help: "{date} i {time} zamieniają się w dzisiejszą datę i godzinę w chwili naciśnięcia." } },
   },
+  "core.credential": {
+    name: "Hasło",
+    description: "Wpisuje zapisane hasło po Touch ID, bez schowka. Hasło zostaje w pęku kluczy; profil ma tylko jego nazwę.",
+    params: {
+      credential: { label: "Hasło", help: "Wpisywane dokładnie tak, jak zapisane. Każde naciśnięcie najpierw prosi o Touch ID (albo hasło logowania)." },
+      after: { label: "Potem naciśnij", options: { "": "Nic", tab: "Tab", return: "Return" } },
+    },
+  },
   "core.multi": {
     name: "Multi akcja",
     description: "Wykonuje kilka akcji jedna po drugiej, z przerwą przed każdą, jeśli chcesz.",

@@ -135,7 +135,7 @@ fn with_now(text: &str, now: chrono::DateTime<chrono::Local>) -> String {
     text.replace("{date}", &now.format("%Y-%m-%d").to_string()).replace("{time}", &now.format("%H:%M").to_string())
 }
 
-fn keyboard<T: Send + 'static>(f: impl FnOnce(&mut Enigo) -> Result<T, String> + Send + 'static) -> Result<T, String> {
+pub(super) fn keyboard<T: Send + 'static>(f: impl FnOnce(&mut Enigo) -> Result<T, String> + Send + 'static) -> Result<T, String> {
     let run = move || {
         ENIGO.with(|cell| {
             let mut slot = cell.borrow_mut();
